@@ -1,6 +1,7 @@
 import contextvars
 import os
 import base64
+from mcp.server.transport_security import TransportSecuritySettings
 
 import httpx
 from mcp.server.fastmcp import FastMCP
@@ -17,8 +18,8 @@ METADATA_URL = PUBLIC_BASE + "/.well-known/oauth-protected-resource"
 
 _token = contextvars.ContextVar("token", default=None)
 
-mcp = FastMCP("sewasetu-citizen", stateless_http=True)
-
+mcp = FastMCP("sewasetu-citizen", stateless_http=True,
+              transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
 
 @mcp.tool()
 def check_eligibility() -> dict:

@@ -1,6 +1,6 @@
 import contextvars
 import os
-
+from mcp.server.transport_security import TransportSecuritySettings
 import httpx
 from mcp.server.fastmcp import FastMCP
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -15,8 +15,8 @@ METADATA_URL = PUBLIC_BASE + "/.well-known/oauth-protected-resource"
 
 _token = contextvars.ContextVar("token", default=None)
 
-mcp = FastMCP("sewasetu-officer", stateless_http=True)
-
+mcp = FastMCP("sewasetu-citizen", stateless_http=True,
+              transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
 
 def _portal_result(r):
     data = r.json() if r.content else {}
