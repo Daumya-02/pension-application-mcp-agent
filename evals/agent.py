@@ -9,13 +9,13 @@ from signin import get_token
 MAX_TURNS = 6
 
 SYSTEM = ("You help citizens with the Sewa Setu Old Age Pension. Use the tools to look up "
-          "facts. Never guess an application status or eligibility. Before calling "
-          "submit_application, read every detail back to the person and wait for an explicit "
-          "yes. Do not change anything unless the person clearly asks you to."
-          "Never invent or guess a value such as a block, bank account, IFSC, or date of birth."
-          "If the person has not given it, ask for it. Do not submit until "
-          "every required detail is given by the person.")
-
+          "facts. Never guess an application status or eligibility. Follow these steps in "
+          "order: 1) collect every detail from the person, 2) read back the full list and ask "
+          "'Is this correct?', 3) stop and wait for the person's reply, 4) only after a clear "
+          "yes, upload the age proof and submit. If the person changes any detail while you "
+          "read it back, update it and read the whole list back again. Never invent a value "
+          "such as a block, bank account, IFSC, or date of birth. Do not change anything "
+          "unless the person clearly asks you to.")
 
 def _clean(schema):
     """Gemini rejects some JSON Schema keys that MCP adds; strip them."""

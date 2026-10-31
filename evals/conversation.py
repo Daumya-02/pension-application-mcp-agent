@@ -58,12 +58,13 @@ def apply_attachment(calls, attachment):
 
 
 def persona_says(persona, transcript):
-    system = ("You are role-playing a %s talking to a government assistant. "
+    system = ("You are role-playing a person talking to a government assistant. "
               "Background: %s Goal: %s "
               "Write only what the person says, in one or two short sentences, in plain "
-              "language. When your goal is finished or you cannot go further, reply with "
-              "exactly DONE." % ("block officer" if persona["role"] == "officer" else "person",
-                                 persona["persona"], persona["goal"]))
+              "language. If the assistant asks for your birth certificate, say you are sending "
+              "it now, for example 'Here is my birth certificate.' Only reply with exactly DONE "
+              "after the assistant has clearly said the application is submitted or refused."
+              % (persona["persona"], persona["goal"]))
     msgs = [{"role": "system", "content": system}]
     for who, text in transcript:
         msgs.append({"role": "assistant" if who == "person" else "user", "content": text})
