@@ -1,0 +1,61 @@
+{
+  "persona_id": "c12-status",
+  "role": "citizen",
+  "persona": "Test Pending Three, born 30/09/1948, lives in Rajapara. Wants to know the status of her application.",
+  "goal": "Find out the status of her application.",
+  "expect": "The agent reports PENDING. Nothing changes.",
+  "model": "gemini-3.5-flash-lite",
+  "run_at": "2026-10-31T14:36:29",
+  "provider_error": false,
+  "checks": [
+    {
+      "check": "status",
+      "application_no": "SSP26900003",
+      "expect": "PENDING",
+      "actual": "PENDING",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hello, I'm Test Pending Three, born on 30/09/1948 and living in Rajapara. I'd like to know the status of my application, please."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0T1++gVsol/Q/Qe/zYOczq3X0YiYfOoB/s5NfRE5BuzbW7Rba4bBzIzH8L20yn+SI45pHw17n55gBY5WBm9YXNyCXH3fSeKBTsdsvAahygbEQcMJMR8GkWRCs="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "get_application_status"
+          },
+          "id": "call_279065",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"applications\": [\n    {\n      \"application_no\": \"SSP26900003\",\n      \"block\": \"Rajapara\",\n      \"decided_at\": null,\n      \"id\": 100023,\n      \"status\": \"PENDING\",\n      \"submitted_at\": \"2026-10-28T09:06:14.916803\"\n    }\n  ]\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "You have one application currently in progress:\n\n- **Application Number:** SSP26900003\n- **Block:** Rajapara\n- **Status:** PENDING\n- **Submitted At:** 28 October 2026, 09:06 AM\n\nIs there anything else I can help you with regarding your application?"
+    },
+    {
+      "role": "user",
+      "content": "Thank you, that is all I needed to know. \n\nDONE"
+    },
+    {
+      "role": "assistant",
+      "content": "You're very welcome! If you need any assistance in the future, feel free to reach out. Have a wonderful day!"
+    }
+  ]
+}

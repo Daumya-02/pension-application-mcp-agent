@@ -20,12 +20,14 @@ services:
       # the address at which people reach this portal; stamped into sign-in tokens and
       # discovery documents, so it must be the public one when deployed
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      MCP_AUDIENCES: ${MCP_AUDIENCES:-http://localhost:8101/mcp,http://localhost:8102/mcp}
     depends_on:
       - db
       - smsgw
     volumes:
       - uploads:/var/sewasetu/uploads
       - applogs:/var/log/sewasetu
+      - ./evals/results:/var/sewasetu/evals:ro
 
   scheduler:
     build: ./app
@@ -43,7 +45,28 @@ services:
     # users via the app at /__gateway/ (so no second host port is needed)
     expose:
       - "8025"
+  
+  mcp-citizen:
+    build: ./mcp/citizen
+    ports:
+      - "8101:8101"
+    environment:
+      PORTAL_URL: http://app:8000
+      PORTAL_PUBLIC_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      PUBLIC_BASE: ${MCP_CITIZEN_PUBLIC_BASE:-http://localhost:8101}
+    depends_on:
+      - app
 
+  mcp-officer:
+    build: ./mcp/officer
+    ports:
+      - "8102:8102"
+    environment:
+      PORTAL_URL: http://app:8000
+      PORTAL_PUBLIC_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      PUBLIC_BASE: ${MCP_OFFICER_PUBLIC_BASE:-http://localhost:8102}
+    depends_on:
+      - app
 volumes:
   pgdata:
   uploads:

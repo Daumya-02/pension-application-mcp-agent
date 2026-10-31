@@ -2,7 +2,10 @@
 {% block content %}
 <h2>Application {{ a[0] }}</h2>
 <p><a href="/admin/applications">&laquo; Back to list</a></p>
-<table class="tbl" style="max-width:640px">
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px; align-items:start">
+<section>
+<h3>Application details</h3>
+<table class="tbl">
   <tr><th>Applicant Name</th><td>{{ a[1] }}</td></tr>
   <tr><th>Mobile</th><td>{{ a[2] }}</td></tr>
   <tr><th>Date of Birth</th><td>{{ a[3] }}</td></tr>
@@ -17,6 +20,23 @@
   <tr><th>Submitted</th><td>{{ a[12] }}</td></tr>
   <tr><th>Decided</th><td>{{ a[13] or '-' }} {% if a[14] %}by {{ a[14] }}{% endif %}</td></tr>
 </table>
+</section>
+<section>
+<h3>Age proof</h3>
+{% if a[10] %}
+  {% if a[10].lower().endswith('.pdf') %}
+    <iframe src="{{ url_for('admin_document', app_id=app_id) }}"
+            title="Age proof document" width="100%" height="600"></iframe>
+  {% else %}
+    <img src="{{ url_for('admin_document', app_id=app_id) }}"
+         alt="Age proof document" style="max-width:100%; border:1px solid #ccc;">
+  {% endif %}
+  <p><a href="{{ url_for('admin_document', app_id=app_id) }}" target="_blank" rel="noopener">Open in a new tab</a></p>
+{% else %}
+  <p>No age proof on file.</p>
+{% endif %}
+</section>
+</div>
 {% if a[11] == 'PENDING' %}
 <h3>Decision</h3>
 <form method="post" action="/admin/approve/{{ app_id }}" style="display:inline">

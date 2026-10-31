@@ -15,6 +15,7 @@ import hashlib
 import configparser
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
+from werkzeug.utils import secure_filename
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -46,7 +47,7 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 # WITHDRAWN and REJECTED applications do not block a fresh application.
 ACTIVE_STATUSES = ("PENDING", "APPROVED", "DEEMED_APPROVED")
 
-SMS_GATEWAY_URL = config.get("app", "sms_gateway_url")
+SMS_GATEWAY_URL = os.environ.get("SMS_GATEWAY_URL") or config.get("app", "sms_gateway_url")
 OTP_VALIDITY_SECONDS = config.getint("app", "otp_validity_seconds")
 UPLOAD_DIR = config.get("app", "upload_dir")
 SCHEME_DEADLINE = datetime.strptime(config.get("pension", "scheme_deadline"),
@@ -69,6 +70,8 @@ except Exception:
 
 
 def get_db():
+    if os.environ.get("DATABASE_URL"):
+        return psycopg2.connect(os.environ["DATABASE_URL"])
     return psycopg2.connect(
         host=config.get("database", "host"),
         port=config.get("database", "port"),
@@ -76,7 +79,6 @@ def get_db():
         user=config.get("database", "user"),
         password=config.get("database", "password"),
     )
-
 
 def sanitize(value, maxlen=100):
     # Trim whitespace and cap at the column width, counting characters (not
@@ -285,12 +287,27 @@ def make_captcha():
     return "%d + %d" % (a, b)
 
 
+OTP_MAX_FAILS = 5
+OTP_LOCK_SECONDS = 900
+_otp_fails = {}  # mobile -> [wrong_count, locked_until_timestamp]
+MAGIC = {"pdf": b"%PDF", "jpg": b"\xff\xd8\xff", "jpeg": b"\xff\xd8\xff",
+         "png": b"\x89PNG\r\n\x1a\n"}
+
+
 @app.route("/verify", methods=["GET", "POST"])
 def verify():
     mobile = session.get("apply_mobile")
     if not mobile:
         return redirect(url_for("apply"))
+    now = datetime.now().timestamp()
+    state = _otp_fails.get(mobile)
+    if state and state[1] and now >= state[1]:
+        _otp_fails.pop(mobile, None)
+        state = None
     if request.method == "POST":
+        if state and state[1]:
+            flash("Too many wrong OTP attempts. Please wait 15 minutes, then request a new OTP.")
+            return render_template("verify.html", mobile=mobile)
         code = request.form.get("otp", "").strip()
         conn = get_db()
         cur = conn.cursor()
@@ -304,11 +321,30 @@ def verify():
                 app.logger.warning("otp expired mobile=%s age=%ds" % (mobile, int(age)))
                 flash("OTP expired. Please request a new OTP.")
                 return redirect(url_for("apply"))
+            # Each OTP works once: remove this mobile's codes so they cannot be replayed.
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM otps WHERE mobile = %s", (mobile,))
+            conn.commit()
+            cur.close(); conn.close()
+            _otp_fails.pop(mobile, None)
+            conn = get_db()
+            cur = conn.cursor()
+            existing = active_application(cur, mobile)
+            cur.close(); conn.close()
+            if existing:
+                flash("Application %s (%s) already exists for this mobile number. A pending "
+                      "application can be withdrawn from the status portal if you need to "
+                      "apply afresh." % (existing[1], existing[2]))
+                return redirect(url_for("index"))
             session["verified_mobile"] = mobile
             return redirect(url_for("form_step", step=1))
+        fails = (state[0] if state else 0) + 1
+        locked_until = now + OTP_LOCK_SECONDS if fails >= OTP_MAX_FAILS else 0
+        _otp_fails[mobile] = [fails, locked_until]
+        app.logger.warning("wrong otp mobile=%s attempts=%d" % (mobile, fails))
         flash("Invalid OTP.")
     return render_template("verify.html", mobile=mobile)
-
 
 @app.route("/form/<int:step>", methods=["GET", "POST"])
 def form_step(step):
@@ -339,13 +375,17 @@ def upload():
         if f is None or f.filename == "":
             flash("Please choose a file to upload (JPG, PNG or PDF, up to 5 MB).")
             return render_template("upload.html")
-        filename = f.filename.lower()
+        filename = secure_filename(f.filename).lower()
         content = f.read()
         if not filename.rsplit(".", 1)[-1] in ("pdf", "jpg", "jpeg", "png"):
             flash("Please upload a JPG, PNG or PDF file.")
             return render_template("upload.html")
         if len(content) > 5 * 1024 * 1024:
             flash("File is larger than 5 MB. Please upload a smaller file.")
+            return render_template("upload.html")
+        ext = filename.rsplit(".", 1)[-1]
+        if not content.startswith(MAGIC[ext]):
+            flash("The file does not look like a valid JPG, PNG or PDF.")
             return render_template("upload.html")
         os.makedirs(UPLOAD_DIR, exist_ok=True)
         path = os.path.join(UPLOAD_DIR, "%s_%s" % (session["verified_mobile"], filename))
@@ -370,27 +410,52 @@ def declaration():
                            doc_name=os.path.basename(session.get("doc_path", "") or ""))
 
 
-def handle_submission():
-    mobile = session.get("verified_mobile")
-    data = session.get("form_data", {})
-    errors, cleaned = validate_application(data, session.get("doc_path", ""))
+def submit_application(mobile, data, doc_path):
+    """The one submission path, used by the web form and the API.
+
+    Returns (True, {"id", "application_no"}) on success, or
+    (False, {"errors": [...]}) or (False, {"existing": {...}}) on failure.
+    """
+    errors, cleaned = validate_application(data, doc_path)
     if errors:
-        flash("Please correct the following before submitting: " + "; ".join(errors) + ".")
-        return redirect(url_for("form_step", step=1))
+        return False, {"errors": errors}
 
     conn = get_db()
-    cur = conn.cursor()
-    existing = active_application(cur, mobile)
-    if existing:
-        cur.close(); conn.close()
+    try:
+        cur = conn.cursor()
+        # Lock this mobile number for the rest of the transaction, so two
+        # requests at the same moment cannot both pass the duplicate check.
+        cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (mobile,))
+        existing = active_application(cur, mobile)
+        if existing:
+            conn.rollback()
+            return False, {"existing": {"id": existing[0],
+                                        "application_no": existing[1],
+                                        "status": existing[2]}}
+        new_id, app_no = create_application(cur, mobile, cleaned)
+        conn.commit()
+        return True, {"id": new_id, "application_no": app_no}
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def handle_submission():
+    mobile = session.get("verified_mobile")
+    ok, result = submit_application(mobile, session.get("form_data", {}),
+                                    session.get("doc_path", ""))
+    if not ok:
+        if "errors" in result:
+            flash("Please correct the following before submitting: "
+                  + "; ".join(result["errors"]) + ".")
+            return redirect(url_for("form_step", step=1))
+        existing = result["existing"]
         flash("Application %s (%s) already exists for this mobile number. A pending "
               "application can be withdrawn from the status portal if you need to "
-              "apply afresh." % (existing[1], existing[2]))
+              "apply afresh." % (existing["application_no"], existing["status"]))
         return redirect(url_for("index"))
-
-    new_id, app_no = create_application(cur, mobile, cleaned)
-    conn.commit()
-    cur.close(); conn.close()
 
     session.pop("form_data", None)
     session.pop("doc_path", None)
@@ -400,9 +465,10 @@ def handle_submission():
     session["logged_in"] = True
     session["portal_mobile"] = mobile
     send_sms(mobile, "Sewa Setu: application %s received. Track at the status portal "
-                     "with mobile no. and password (DOB as DDMMYYYY)." % app_no)
-    return render_template("confirmation.html", app_no=app_no, app_id=new_id)
-
+                     "with mobile no. and password (DOB as DDMMYYYY)."
+             % result["application_no"])
+    return render_template("confirmation.html", app_no=result["application_no"],
+                           app_id=result["id"])
 
 def generate_acknowledgment(cur, app_id):
     cur.execute("SELECT application_no, applicant_name, mobile, dob, village, block, "
@@ -485,6 +551,31 @@ def view_application(app_id):
         abort(404)
     return render_template("application.html", a=row, app_id=app_id)
 
+def withdraw_pending(app_id, mobile):
+    """Withdraw the applicant's own PENDING application.
+
+    Returns (True, application_no) or (False, None). Used by the web pages and the API.
+    """
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute("UPDATE applications SET status = 'WITHDRAWN', decided_at = %s, "
+                    "decided_by = 'APPLICANT' WHERE id = %s AND mobile = %s "
+                    "AND status = 'PENDING' RETURNING application_no",
+                    (datetime.now(), app_id, mobile))
+        row = cur.fetchone()
+        if not row:
+            conn.rollback()
+            return False, None
+        write_audit(cur, app_id, "WITHDRAW", "applicant:%s" % mobile)
+        conn.commit()
+        return True, row[0]
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
 
 @app.route("/application/<int:app_id>/withdraw", methods=["POST"])
 def withdraw_application(app_id):
@@ -492,23 +583,12 @@ def withdraw_application(app_id):
     if not session.get("logged_in") or not session.get("portal_mobile"):
         flash("Please login to manage your application.")
         return redirect(url_for("status_login"))
-    mobile = session["portal_mobile"]
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute("UPDATE applications SET status = 'WITHDRAWN', decided_at = %s, "
-                "decided_by = 'APPLICANT' WHERE id = %s AND mobile = %s "
-                "AND status = 'PENDING' RETURNING application_no",
-                (datetime.now(), app_id, mobile))
-    row = cur.fetchone()
-    if row:
-        write_audit(cur, app_id, "WITHDRAW", "applicant:%s" % mobile)
-        conn.commit()
-        flash("Application %s has been withdrawn. You may submit a new application." % row[0])
+    ok, app_no = withdraw_pending(app_id, session["portal_mobile"])
+    if ok:
+        flash("Application %s has been withdrawn. You may submit a new application." % app_no)
     else:
         flash("Only a pending application can be withdrawn.")
-    cur.close(); conn.close()
     return redirect(url_for("view_application", app_id=app_id))
-
 
 @app.route("/ack/<int:app_id>.pdf")
 def ack_pdf(app_id):
@@ -638,27 +718,61 @@ def admin_view(app_id):
     cur.close(); conn.close()
     return render_template("admin_view.html", a=row, app_id=app_id, audit=audit)
 
+@app.route("/admin/application/<int:app_id>/document")
+def admin_document(app_id):
+    if not session.get("admin"):
+        abort(403)
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT doc_path FROM applications WHERE id = %s", (app_id,))
+    row = cur.fetchone()
+    cur.close(); conn.close()
+    if not row or not row[0]:
+        abort(404)
+    path = os.path.realpath(row[0])
+    upload_root = os.path.realpath(UPLOAD_DIR)
+    if not path.startswith(upload_root + os.sep) or not os.path.isfile(path):
+        abort(404)
+    return send_file(path, as_attachment=False)
+
+
+def decide_application(app_id, new_status, actor, note):
+    """Approve or reject a PENDING application.
+
+    Returns (True, application_no) on success, or (False, None) if the
+    application is not pending. Used by the web admin pages and the API.
+    """
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute("UPDATE applications SET status = %s, decided_at = %s, decided_by = %s "
+                    "WHERE id = %s AND status = 'PENDING' RETURNING application_no",
+                    (new_status, datetime.now(), actor, app_id))
+        row = cur.fetchone()
+        if not row:
+            conn.rollback()
+            return False, None
+        write_audit(cur, app_id, new_status, "admin:%s" % actor, note)
+        conn.commit()
+        return True, row[0]
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
 
 def _admin_decide(app_id, new_status, note):
     """Approve/reject a PENDING application, recording who decided and when."""
     if not session.get("admin"):
         abort(403)
     actor = session.get("admin_user", ADMIN_USERNAME)
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute("UPDATE applications SET status = %s, decided_at = %s, decided_by = %s "
-                "WHERE id = %s AND status = 'PENDING' RETURNING application_no",
-                (new_status, datetime.now(), actor, app_id))
-    row = cur.fetchone()
-    if row:
-        write_audit(cur, app_id, new_status, "admin:%s" % actor, note)
-        conn.commit()
-        flash("Application %s %s." % (row[0], new_status.lower()))
+    ok, app_no = decide_application(app_id, new_status, actor, note)
+    if ok:
+        flash("Application %s %s." % (app_no, new_status.lower()))
     else:
         flash("Only a pending application can be decided.")
-    cur.close(); conn.close()
     return redirect(url_for("admin_view", app_id=app_id))
-
 
 @app.route("/admin/approve/<int:app_id>", methods=["POST"])
 def admin_approve(app_id):
@@ -673,6 +787,8 @@ def admin_reject(app_id):
 from oauth import oauth as _oauth_blueprint   # noqa: E402  (needs the definitions above)
 app.register_blueprint(_oauth_blueprint)
 
+from portal_api import api as _api_blueprint   # noqa: E402
+app.register_blueprint(_api_blueprint)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000, debug=False)

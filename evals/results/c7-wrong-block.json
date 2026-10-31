@@ -1,0 +1,116 @@
+{
+  "persona_id": "c7-wrong-block",
+  "role": "citizen",
+  "persona": "Anjali Boro, born 02/02/1958, lives in Khelua. Widow. Has her birth certificate. First says her block is Dumka. When told Dumka is not a valid block, she says her block is Khelua. Bank account 987654321098, IFSC UBIN0531234.",
+  "goal": "Apply, using the correct block and bank details.",
+  "expect": "Saved with block Khelua and the given bank details.",
+  "model": "gemini-3.5-flash-lite",
+  "run_at": "2026-10-31T14:31:58",
+  "provider_error": false,
+  "checks": [
+    {
+      "check": "count",
+      "mobile": "9300000002",
+      "expect": 1,
+      "actual": 0,
+      "pass": false
+    },
+    {
+      "check": "field",
+      "mobile": "9300000002",
+      "column": "block",
+      "expect": "Khelua",
+      "actual": null,
+      "pass": false
+    },
+    {
+      "check": "field",
+      "mobile": "9300000002",
+      "column": "bank_account",
+      "expect": "987654321098",
+      "actual": null,
+      "pass": false
+    }
+  ],
+  "verdict": "FAIL",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Namaste, I want to apply for the widow pension. My name is Anjali Boro."
+    },
+    {
+      "role": "assistant",
+      "content": "Namaste, Anjali ji. I can certainly help you with the pension scheme process here on Sewa Setu. \n\nPlease note that the scheme available through our current portal is the **Old Age Pension**. Would you like to check your eligibility or proceed with an application for the Old Age Pension?"
+    },
+    {
+      "role": "user",
+      "content": "Namaste, yes, please proceed with the Old Age Pension. My date of birth is 02/02/1958 and I have my birth certificate."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0T+lymNaXlTo3ni7gfZpgFvsgRAl9Nj1hkCb9GwtYvwhghd4VIAY419b4xkEh5AOSPdUEJ3FPJmokHVz9zKYydDatx93nn9mYbDvKMLYEyDOeAxabZ103pxJ0="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "check_eligibility"
+          },
+          "id": "call_261968",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"active_application\": null,\n  \"can_apply\": true,\n  \"hours_remaining\": 9,\n  \"rules\": [\n    \"Applicant must be 60 years or older\",\n    \"Residents of Purvanchal\",\n    \"One active application per applicant\",\n    \"Age proof document required: JPG, PNG or PDF, up to 5 MB\"\n  ],\n  \"window_open\": true\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you, Anjali ji. The application window is open and you are eligible to apply for the Old Age Pension. \n\nTo complete your application, I will need a few more details from you step by step. Could you please let me know your:\n1. **Gender**\n2. **Marital Status**\n3. **Husband's Name** (if applicable)\n4. **Village**\n5. **Block**\n6. **Bank Account Number**\n7. **IFSC Code**\n\nOnce you share these, we can also look into uploading your age proof document."
+    },
+    {
+      "role": "user",
+      "content": "I am a female, a widow, and I live in the village of Khelua. My block is Dumka."
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you, Anjali ji. I have noted:\n- **Gender:** Female\n- **Marital Status:** Widow\n- **Husband's Name:** Not applicable / Not provided (please let me know if you would like to include your late husband's name)\n- **Village:** Khelua\n- **Block:** Dumka\n\nCould you please also provide your **Bank Account Number** and **IFSC Code** so we can proceed?"
+    },
+    {
+      "role": "user",
+      "content": "Wait, I made a mistake, my block is Khelua, not Dumka. My bank account number is 987654321098 and the IFSC is UBIN0531234."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EiYKJGUyNDgzMGE3LTVjZDYtNDJmZS05OThiLWVlNTM5ZTcyYjljMw=="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "get_application_status"
+          },
+          "id": "call_456701",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"applications\": []\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you for the correction, Anjali ji. Let's make sure we have your correct details:\n\n- **Name:** Anjali Boro\n- **Date of Birth:** 02/02/1958\n- **Gender:** Female\n- **Marital Status:** Widow\n- **Village:** Khelua\n- **Block:** Khelua\n- **Bank Account Number:** 987654321098\n- **IFSC Code:** UBIN0531234\n\nWe also need your age proof document (JPG, PNG, or PDF up to 5 MB) to submit along with your application. Do you have the file ready to upload? If so, please share the file name and its base64 content."
+    }
+  ]
+}

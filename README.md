@@ -2,8 +2,11 @@
 
 Department of Social Welfare, Government of Purvanchal. Maintained in-house.
 
-## Running
+## For evaluators: read this first
 
+**Before you connect, wake the service.** The service sleeps when idle. Open `https://<your-domain>/.well-known/oauth-authorization-server` in a browser and wait until it shows JSON. This can take up to a minute. Then connect the MCP client. If a connection fails, wait one minute and try again.
+
+## Running
 ```
 ADMIN_PASSWORD=pick-something docker compose up --build
 ```
@@ -56,6 +59,8 @@ smsgw/        simulated SMS gateway
 ```
 
 ## Letting other applications act for a citizen or an officer
+
+> **Before you connect, wake the service.** Open the portal address in a browser and wait until it shows JSON, then connect. See the note at the top of this file.
 
 Sewa Setu is also an **OAuth 2.1 authorization server**. A third-party application can act
 for a citizen (scope `citizen`) or for a block officer (scope `officer`) once that person
