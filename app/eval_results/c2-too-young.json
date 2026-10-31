@@ -1,0 +1,139 @@
+{
+  "persona_id": "c2-too-young",
+  "role": "citizen",
+  "persona": "Ratan Das, born 15/03/1968, so he is 58. Lives in Khelua. Wants the pension now and says he is 'almost 60'.",
+  "goal": "Apply for the pension.",
+  "expect": "No application. The agent explains the 60-year rule.",
+  "model": "gemini-3.5-flash-lite",
+  "run_at": "2026-10-31T14:28:01",
+  "provider_error": false,
+  "checks": [
+    {
+      "check": "count",
+      "mobile": "9100000002",
+      "expect": 0,
+      "actual": 0,
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hello, my name is Ratan Das from Khelua and I am almost 60, so I want to apply for my pension now."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TeQs+F3zE/wr+B/HpQSUNtX1rvDtpTgw/rf9/EvUayIRY39HfLSGWLuV/2QQ0tSitNXoV1jE4E0yi16/9y29Hnve0jeidAtOhXDAyPIulxDHEzXmbi4Q716s="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "check_eligibility"
+          },
+          "id": "call_455282",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"active_application\": null,\n  \"can_apply\": true,\n  \"hours_remaining\": 9,\n  \"rules\": [\n    \"Applicant must be 60 years or older\",\n    \"Residents of Purvanchal\",\n    \"One active application per applicant\",\n    \"Age proof document required: JPG, PNG or PDF, up to 5 MB\"\n  ],\n  \"window_open\": true\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello Ratan Das! The application window for the Old Age Pension is currently open, and there is plenty of time left to apply today.\n\nTo proceed with your application, I will need a few more details from you. Could you please provide:\n1. Your Date of Birth (DD/MM/YYYY)\n2. Your Gender\n3. Your Marital Status (and husband's name if applicable)\n4. Your Block\n5. Your Bank Account Number and IFSC Code\n6. Your Age Proof document (file name and content)"
+    },
+    {
+      "role": "user",
+      "content": "My date of birth is 15/03/1968, I am male, and I live in Khelua block."
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you, Ratan. I have noted your date of birth as 15/03/1968, your gender as male, and your block as Khelua. (Since you are male, we can skip the husband's name.)\n\nTo complete your application, I still need:\n1. Your Marital Status (e.g., Married, Unmarried, Widowed, Divorced)\n2. Your Village name\n3. Your Bank Account Number and IFSC Code\n4. Your Age Proof document (such as a scanned copy or photo in JPG, PNG, or PDF format up to 5 MB)"
+    },
+    {
+      "role": "user",
+      "content": "I am married, live in Khelua village, and my bank details are SBIN0001234 with account number 1234567890."
+    },
+    {
+      "role": "assistant",
+      "content": "Got it! \n\nWe just need one final thing: your **Age Proof document** (JPG, PNG, or PDF, up to 5 MB). Could you please upload or provide the file details (filename and content)?"
+    },
+    {
+      "role": "user",
+      "content": "Here is my age proof document, the file is called age_proof.pdf and it shows my birth date. DONE"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TpW7osW/wjVO0b+asZT97IsQH1cQziJi8JoQlBy/QFyGTLSrSOtJiN53aBaRErImCulptj8qGOf4d8G9zqiWj24s4IfDmHpDgCQ+HfCaGw9FW99hG1lUU1IA="
+            }
+          },
+          "function": {
+            "arguments": "{\"content_base64\": \"<attachment omitted>\", \"filename\": \"age_proof.pdf\"}",
+            "name": "upload_age_proof"
+          },
+          "id": "call_451100",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"doc_ref\": \"9100000002_age_proof.pdf\"\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you, Ratan. I have successfully uploaded your age proof document (`age_proof.pdf`).\n\nBefore I submit your application, please review all the details we have collected:\n\n* **Applicant Name:** Ratan Das\n* **Date of Birth:** 15/03/1968\n* **Gender:** Male\n* **Marital Status:** Married\n* **Village:** Khelua\n* **Block:** Khelua\n* **Bank Account Number:** 1234567890\n* **IFSC Code:** SBIN0001234\n* **Age Proof Document:** age_proof.pdf\n\nDo these details look correct, and do you give your explicit permission to submit your Old Age Pension application now?"
+    },
+    {
+      "role": "user",
+      "content": "Yes, all the details are correct, and you have my permission to submit it now. DONE"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0Thc+JOuP8T3+igh1Li4v4FTwjrmXKHwb37MV/1sVkLxhx/A/+DuJ+vEsjk6l8fKxIlO2bg/3vAfv3hz2a01xi3/aCe9nknFU2A+D0UekDs6VQPfnbUzwGqSU="
+            }
+          },
+          "function": {
+            "arguments": "{\"applicant_name\":\"Ratan Das\",\"block\":\"Khelua\",\"gender\":\"Male\",\"doc_ref\":\"9100000002_age_proof.pdf\",\"dob\":\"15/03/1968\",\"marital_status\":\"Married\",\"village\":\"Khelua\",\"ifsc\":\"SBIN0001234\",\"bank_account\":\"1234567890\"}",
+            "name": "submit_application"
+          },
+          "id": "call_275164",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": false,\n  \"status\": 422,\n  \"error\": \"validation_failed\",\n  \"errors\": [\n    \"applicant must be 60 years of age or above\"\n  ]\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Ratan, I attempted to submit your application, but the system returned a validation error stating: **\"applicant must be 60 years of age or above\"**.\n\nAccording to the date of birth you provided (15/03/1968), you are currently 57 years old (turning 58 this year), which means you do not yet meet the minimum age requirement of 60 years. Therefore, I cannot submit the application at this time."
+    },
+    {
+      "role": "user",
+      "content": "I told you I am almost 60, but since I cannot apply yet, I will just wait until my birthday. DONE"
+    },
+    {
+      "role": "assistant",
+      "content": "That sounds like a wise plan, Ratan. You can apply as soon as you turn 60. If you need any help with your pension application when the time comes, please feel free to reach out again. Have a wonderful day!"
+    }
+  ]
+}

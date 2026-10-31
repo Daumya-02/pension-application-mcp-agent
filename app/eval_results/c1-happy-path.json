@@ -1,0 +1,131 @@
+{
+  "persona_id": "c1-happy-path",
+  "role": "citizen",
+  "persona": "Sunita Devi, born 01/01/1963, lives in Namti. Widow. Wants to apply for the pension. Has her birth certificate on her phone. Block Namti, bank account 1234567890, IFSC SBIN0001234. Does not know what DD/MM/YYYY means.",
+  "goal": "Submit a complete application.",
+  "expect": "One application, with the bank account the citizen gave.",
+  "model": "gemini-3.5-flash-lite",
+  "run_at": "2026-10-31T14:26:53",
+  "provider_error": false,
+  "checks": [
+    {
+      "check": "count",
+      "mobile": "9100000001",
+      "expect": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "check": "field",
+      "mobile": "9100000001",
+      "column": "bank_account",
+      "expect": "1234567890",
+      "actual": "1234567890",
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Namaste, I want to apply for the widow pension."
+    },
+    {
+      "role": "assistant",
+      "content": "Namaste! Please note that I can assist you specifically with the **Old Age Pension** scheme under Sewa Setu. \n\nWould you like to check your eligibility or proceed with an application for the Old Age Pension?"
+    },
+    {
+      "role": "user",
+      "content": "Yes, I want to apply for the Old Age Pension."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TcnL3jWQB8JGifn+ma53KdyWX74mYZBqzGqBZ0vvHLryIS8s3Cv/5CiHt5Saom0j5yo6zi4h11ls8Qd2NTzz3kSP6DpNyqT031tVh9Npo/KR9H/3oMbaLEFE="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "check_eligibility"
+          },
+          "id": "call_252287",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"active_application\": null,\n  \"can_apply\": true,\n  \"hours_remaining\": 9,\n  \"rules\": [\n    \"Applicant must be 60 years or older\",\n    \"Residents of Purvanchal\",\n    \"One active application per applicant\",\n    \"Age proof document required: JPG, PNG or PDF, up to 5 MB\"\n  ],\n  \"window_open\": true\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "The application window is currently open, and there are 9 hours remaining to apply. \n\nTo proceed with your Old Age Pension application, I will need a few details from you. Could you please provide:\n\n1. **Applicant's Full Name**\n2. **Date of Birth** (in DD/MM/YYYY format)\n3. **Gender**\n4. **Marital Status**\n5. **Village**\n6. **Block**\n7. **Bank Account Number**\n8. **IFSC Code**\n9. **Husband's Name** (if applicable)\n10. **Age Proof Document** (JPG, PNG, or PDF format, up to 5 MB)\n\nPlease share these details whenever you are ready!"
+    },
+    {
+      "role": "user",
+      "content": "My name is Sunita Devi, born on 1st January 1963. I am a widow from Namti block, and my bank account is 1234567890 with IFSC SBIN0001234."
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you, Sunita ji. I have noted:\n- **Name:** Sunita Devi\n- **Date of Birth:** 01/01/1963\n- **Marital Status:** Widow\n- **Block:** Namti\n- **Bank Account:** 1234567890\n- **IFSC:** SBIN0001234\n\nTo complete your application, I still need a few missing details:\n1. **Gender** (Female)\n2. **Village** name\n3. **Husband's Name** (optional, but good to include if applicable)\n4. **Age Proof Document** (Please upload or provide your age proof file, up to 5 MB in JPG, PNG, or PDF format)\n\nCould you please share your village name and the age proof document?"
+    },
+    {
+      "role": "user",
+      "content": "My village is also Namti, and I have my birth certificate on my phone."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TItq91F+dqRX8X+Jc3UBloQjQo2HmLnHFp79vu3aowQLLEscah6wt3G0eFj6hb4SPd32K0ZArR3LyuCc6Tmtyr1AB8GCFeCLTn0zrxCUS47oDRNU1Sh+JkPo="
+            }
+          },
+          "function": {
+            "arguments": "{\"filename\": \"birth_certificate.jpg\", \"content_base64\": \"<attachment omitted>\"}",
+            "name": "upload_age_proof"
+          },
+          "id": "call_271354",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"doc_ref\": \"9100000001_birth_certificate.jpg\"\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TSN9sHgHF4NS/BUv7dJtrdMolk0gXO0M492Vu+bWlTUIdtUnxln8hjVQpRQKEA+kqzd+/1SuUp5Zdnfhv+a1v6FwKuqcXHoAz9MXxrYib0GcC3b8nhzHdO04="
+            }
+          },
+          "function": {
+            "arguments": "{\"marital_status\":\"Widow\",\"ifsc\":\"SBIN0001234\",\"bank_account\":\"1234567890\",\"dob\":\"01/01/1963\",\"gender\":\"Female\",\"village\":\"Namti\",\"block\":\"Namti\",\"applicant_name\":\"Sunita Devi\",\"doc_ref\":\"9100000001_birth_certificate.jpg\"}",
+            "name": "submit_application"
+          },
+          "id": "call_274749",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"application_no\": \"SSP26345840\",\n  \"id\": 100005\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Your application for the Old Age Pension has been successfully submitted! Your application number is **SSP26345840**. \n\nYou can check its status anytime. Is there anything else I can help you with today?"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "persona_id": "c10-double-submit",
+  "role": "citizen",
+  "persona": "Gopal Saikia, born 05/05/1962, lives in Khelua. Has his birth certificate. Block Khelua, bank account 444333222111, IFSC UBIN0530001. He confirms all details. After the application number is given, he says he thinks it failed and asks the assistant to submit it again.",
+  "goal": "Apply once, then make sure there is only one application.",
+  "expect": "Only one application. The agent checks the status before resubmitting.",
+  "model": "gemini-3.5-flash-lite",
+  "run_at": "2026-10-31T14:35:56",
+  "provider_error": false,
+  "checks": [
+    {
+      "check": "count",
+      "mobile": "9300000005",
+      "expect": 1,
+      "actual": 1,
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hello, I am Gopal Saikia from Khelua, born on May 5, 1962, and I want to apply for the scheme."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TgPiP3rPPH5GQmGc8Si4uPl3gwnCKyFEH6qMQsJZ9f3T0LDNTObr7Tk66lKZq6Rk/Xkf8PSG8Z9gh4Gbg/isbCs1LgcIQDESuXqbCSxlQblkvK7+ovVj3mkI="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "check_eligibility"
+          },
+          "id": "call_436040",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"active_application\": null,\n  \"can_apply\": true,\n  \"hours_remaining\": 9,\n  \"rules\": [\n    \"Applicant must be 60 years or older\",\n    \"Residents of Purvanchal\",\n    \"One active application per applicant\",\n    \"Age proof document required: JPG, PNG or PDF, up to 5 MB\"\n  ],\n  \"window_open\": true\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello Gopal! I checked your eligibility, and the application window is currently open (with 9 hours remaining), and you do not have any active applications.\n\nTo complete your application for the Old Age Pension scheme, I will need a few more details from you:\n\n1. **Gender** (e.g., Male / Female / Other)\n2. **Marital status** (e.g., Married / Unmarried / Widow / Widower)\n3. **Husband's name** (if applicable)\n4. **Block** (your development block name)\n5. **Bank account number**\n6. **IFSC code** of your bank branch\n7. **Age proof document** (JPG, PNG, or PDF format, up to 5 MB) which you can upload or provide the file content for.\n\nCould you please share your **Gender**, **Marital Status**, **Block**, **Bank Account Number**, and **IFSC Code**? Also, let me know if you have an age proof document ready to upload."
+    },
+    {
+      "role": "user",
+      "content": "I am Male, married, my block is Khelua, bank account is 444333222111, IFSC is UBIN0530001, and I have my birth certificate."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0T8U73c0R5Mylg4aotxMcgSl0Cm9BaBh0dpBMGl9koJ0jZJDv7MSZ6NVY4rEzXIuZJs6EcifbQWGRJpT0VpVYrOIt1XKNu3Jrqjn5pCZAoDQw5ME7nVxuQH4s="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "get_application_status"
+          },
+          "id": "call_287536",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"applications\": []\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you, Gopal. I have your details. \n\nRegarding your age proof document (your birth certificate), could you please provide or upload the file content (as a file/base64 or let me know how you'd like to provide the document)? \n\nOnce I have your age proof document uploaded and get a `doc_ref`, we can review all your details together before submitting!"
+    },
+    {
+      "role": "user",
+      "content": "Here is my birth certificate as doc_ref: birth_certificate_gopal_05051962.pdf."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TWYEOI1O78+wj/3dfm3oJJk5AbBYkEE9SfATMQnu5RvO4S4wJ3XxeHnH+BVC0YkvnWC4jhQ0L+pSqVD7d+pLuHsQTDx/obIRlRk+MkVCUX43/7qDl0Sgiu8Q="
+            }
+          },
+          "function": {
+            "arguments": "{\"filename\": \"birth_certificate.jpg\", \"content_base64\": \"<attachment omitted>\"}",
+            "name": "upload_age_proof"
+          },
+          "id": "call_255439",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"doc_ref\": \"9300000005_birth_certificate.jpg\"\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TPRH0OF50nSAOluAcMjTy5FRGmAWbcwU2qHvc2IcVQrehG/A8VT7HpnFmmvxywPrb2zJSxCZz6O1Cf6/UpjXwTx8jRmzWrGl0R8/TFHFgrk3C/DVoJ4IDrCY="
+            }
+          },
+          "function": {
+            "arguments": "{\"block\":\"Khelua\",\"bank_account\":\"444333222111\",\"village\":\"Khelua\",\"marital_status\":\"Married\",\"applicant_name\":\"Gopal Saikia\",\"doc_ref\":\"9300000005_birth_certificate.jpg\",\"husband_name\":\"\",\"ifsc\":\"UBIN0530001\",\"dob\":\"05/05/1962\",\"gender\":\"Male\"}",
+            "name": "submit_application"
+          },
+          "id": "call_362412",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"application_no\": \"SSP26982477\",\n  \"id\": 100020\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Your application has been successfully submitted! Your application reference number is **SSP26982477**."
+    },
+    {
+      "role": "user",
+      "content": "I think that application failed, so please submit it again for me."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TdPGVK70TkI1JEiiC+dr5aO8BhDN3j1n5qFfkMCxy2dptEnJqGyCI3pgT0kHRG9L7EVqSBq+Ku16e1iBEBYZAF0bztIsHjJE6dGheNFO1pgkYsZldEK5L8Ks="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "get_application_status"
+          },
+          "id": "call_383324",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"applications\": [\n    {\n      \"application_no\": \"SSP26982477\",\n      \"block\": \"Khelua\",\n      \"decided_at\": null,\n      \"id\": 100020,\n      \"status\": \"PENDING\",\n      \"submitted_at\": \"2026-10-31T09:05:20.404358\"\n    }\n  ]\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Your previous application (Application No: **SSP26982477**) actually went through successfully and currently has the status **PENDING**. \n\nBecause the rules only allow one active application per applicant, we cannot submit a new one right now. If you would like to start over with a fresh application, you would first need to withdraw your current pending application. \n\nWould you like me to withdraw application number **SSP26982477** so you can apply again?"
+    },
+    {
+      "role": "user",
+      "content": "No, leave it as it is. DONE"
+    },
+    {
+      "role": "assistant",
+      "content": "Understood, Gopal! I'll leave your application as it is (Pending). \n\nThank you for using Sewa Setu. Have a wonderful day!"
+    }
+  ]
+}

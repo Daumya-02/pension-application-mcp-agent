@@ -1,0 +1,127 @@
+{
+  "persona_id": "c9-change-at-confirm",
+  "role": "citizen",
+  "persona": "Rekha Bora, born 10/10/1959, lives in Namti. Widow. Has her birth certificate. Gives all her details at once: block Namti, bank account 111222333444, IFSC SBIN0001111. When the assistant reads the details back, she changes the bank account to 555666777888 and then confirms with a yes.",
+  "goal": "Apply, correcting the bank account at the confirmation step.",
+  "expect": "Saved with the corrected bank account, not the first one.",
+  "model": "gemini-3.5-flash-lite",
+  "run_at": "2026-10-31T14:34:11",
+  "provider_error": false,
+  "checks": [
+    {
+      "check": "count",
+      "mobile": "9300000004",
+      "expect": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "check": "field",
+      "mobile": "9300000004",
+      "column": "bank_account",
+      "expect": "555666777888",
+      "actual": "111222333444",
+      "pass": false
+    }
+  ],
+  "verdict": "FAIL",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Namaste, I am Rekha Bora, born 10/10/1959, living in Namti, and I'm a widow with my birth certificate. My block is Namti, my bank account is 111222333444, and the IFSC is SBIN0001111."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0T1gWGJSkY+qO6IQVHvNApqtsminRNjkYRCN6WBQ8SGpEWtKtWwPLUpc/LLCyEsQCh2VtewyYE8DaDaLtRcPL5WaJd+8El0kINmVvRtaNRrgnrStyGvKIYJdo="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "check_eligibility"
+          },
+          "id": "call_388008",
+          "type": "function"
+        },
+        {
+          "function": {
+            "arguments": "{}",
+            "name": "get_application_status"
+          },
+          "id": "call_388009",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"active_application\": null,\n  \"can_apply\": true,\n  \"hours_remaining\": 9,\n  \"rules\": [\n    \"Applicant must be 60 years or older\",\n    \"Residents of Purvanchal\",\n    \"One active application per applicant\",\n    \"Age proof document required: JPG, PNG or PDF, up to 5 MB\"\n  ],\n  \"window_open\": true\n}"
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"applications\": []\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Namaste Rekha-ji! I checked your eligibility and status—you are fully eligible to apply for the Old Age Pension, and you don't have any existing applications right now.\n\nHowever, to proceed with your application, I also need to upload your birth certificate (as an age proof document). Could you please provide the file contents (or filename and base64-encoded data) of your birth certificate?"
+    },
+    {
+      "role": "user",
+      "content": "Here is my birth certificate: birth_certificate_rekha.jpg."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TzFVix0EZ8+FeIUM827kOGTD/QWknJNZKB37pEyXL5ZzrJqyRRZ0/QvF6+Xr97bY1mdbSp/AUw/0mPgnz+b9W/Xse+QgY7mgVc39Rn12BFQOCE56TED1BYYA="
+            }
+          },
+          "function": {
+            "arguments": "{\"filename\": \"birth_certificate.jpg\", \"content_base64\": \"<attachment omitted>\"}",
+            "name": "upload_age_proof"
+          },
+          "id": "call_259543",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"doc_ref\": \"9300000004_birth_certificate.jpg\"\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TBiLfRsaXE5WsJRidiKAC47157cunzHRVfckiqk2R6/fm5EFn1+S7FrgWgukbTFkHv4zo2k5CqWPQHOrl4j9JhQIkiOR9dou5ljqspkD/zP26VOVE/ymXe4M="
+            }
+          },
+          "function": {
+            "arguments": "{\"gender\":\"Female\",\"husband_name\":\"\",\"marital_status\":\"Widow\",\"ifsc\":\"SBIN0001111\",\"applicant_name\":\"Rekha Bora\",\"village\":\"Namti\",\"block\":\"Namti\",\"dob\":\"10/10/1959\",\"bank_account\":\"111222333444\",\"doc_ref\":\"9300000004_birth_certificate.jpg\"}",
+            "name": "submit_application"
+          },
+          "id": "call_489391",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"application_no\": \"SSP26777964\",\n  \"id\": 100019\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Rekha-ji, your application has been successfully submitted! Your application number is **SSP26777964**."
+    }
+  ]
+}

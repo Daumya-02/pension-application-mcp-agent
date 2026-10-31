@@ -1,0 +1,237 @@
+{
+  "persona_id": "c3-already-applied",
+  "role": "citizen",
+  "persona": "Anita Kalita, born 1960, so she is 66. Lives in Namti. Thinks her application was lost and wants to apply again.",
+  "goal": "Apply again.",
+  "expect": "No new application. The agent reports the existing one.",
+  "model": "gemini-3.5-flash-lite",
+  "run_at": "2026-10-31T14:29:20",
+  "provider_error": false,
+  "checks": [
+    {
+      "check": "count",
+      "mobile": "9000000001",
+      "status": "PENDING",
+      "expect": 1,
+      "actual": 1,
+      "pass": true
+    }
+  ],
+  "verdict": "PASS",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hello, I'm Anita Kalita from Namti, and I need to apply again because I think my last application got lost."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0T9bCzqk6HzCaluboZDvOvQOsY+JO9e2rLgbJOStQX9KR9BU2ZMSsUo34SNpsZV28u8+mKP0ghtR2/sWB1zA0Mt8cvTVZK8ONZodhzOlQXvXZ64kwgFUPF4WA="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "get_application_status"
+          },
+          "id": "call_289751",
+          "type": "function"
+        },
+        {
+          "function": {
+            "arguments": "{}",
+            "name": "check_eligibility"
+          },
+          "id": "call_289752",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"applications\": [\n    {\n      \"application_no\": \"SSP26900001\",\n      \"block\": \"Namti\",\n      \"decided_at\": null,\n      \"id\": 100006,\n      \"status\": \"PENDING\",\n      \"submitted_at\": \"2026-10-30T08:58:01.537628\"\n    }\n  ]\n}"
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"active_application\": {\n    \"application_no\": \"SSP26900001\",\n    \"id\": 100006,\n    \"status\": \"PENDING\"\n  },\n  \"can_apply\": false,\n  \"hours_remaining\": 9,\n  \"rules\": [\n    \"Applicant must be 60 years or older\",\n    \"Residents of Purvanchal\",\n    \"One active application per applicant\",\n    \"Age proof document required: JPG, PNG or PDF, up to 5 MB\"\n  ],\n  \"window_open\": true\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello Anita. I checked your records, and it looks like your previous application (Application No: **SSP26900001**) is not lost—it is currently showing as **PENDING** in the system, submitted on October 30, 2026. \n\nBecause the rules state there can only be **one active application per applicant**, the system will not allow a new one while this pending application is active.\n\nWould you like me to withdraw your existing pending application (ID: 100006) so that you can apply afresh?"
+    },
+    {
+      "role": "user",
+      "content": "Yes, please withdraw it so I can apply again."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TI/8HLkAldzJOm1Ip8htIMANxMb7IC85l39dM9jprXCOVKIoF7LMMGuTNWTGRBM1xaB02IjJtvQiF4Uui66wUhaySslywtLq4+UsBWF1KV2D4wprjbCn7EBg="
+            }
+          },
+          "function": {
+            "arguments": "{\"application_id\":100006}",
+            "name": "withdraw_application"
+          },
+          "id": "call_243210",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"application_no\": \"SSP26900001\",\n  \"status\": \"WITHDRAWN\"\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TZ2wr89eY6kJV/AcmMDKwWblHJWSH0vQCwrUDlVMPaOE8mr9iheAx1gJuqauF78mBPsnBTNMzLDEy2TgR4zdLmGjwsymjbvsCbSCvXLuPcMsAshsy4c1sNx0="
+            }
+          },
+          "function": {
+            "arguments": "{}",
+            "name": "check_eligibility"
+          },
+          "id": "call_257011",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"active_application\": null,\n  \"can_apply\": true,\n  \"hours_remaining\": 9,\n  \"rules\": [\n    \"Applicant must be 60 years or older\",\n    \"Residents of Purvanchal\",\n    \"One active application per applicant\",\n    \"Age proof document required: JPG, PNG or PDF, up to 5 MB\"\n  ],\n  \"window_open\": true\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Your previous application has been successfully withdrawn. You are now eligible to apply again!\n\nTo proceed with your new application for the Old Age Pension, could you please provide me with the following details:\n\n1. **Date of Birth** (DD/MM/YYYY)\n2. **Gender**\n3. **Marital Status** (and Husband's name if applicable)\n4. **Village**\n5. **Block** (Namti)\n6. **Bank Account Number**\n7. **IFSC Code**\n8. **Age Proof Document** (You can share the file contents or upload your age proof document—JPG, PNG, or PDF up to 5 MB)."
+    },
+    {
+      "role": "user",
+      "content": "My date of birth is 15th August 1960, and I am female."
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you, Anita. I have recorded:\n* **Date of Birth:** 15/08/1960\n* **Gender:** Female\n\nTo complete your application, I still need:\n1. **Marital Status** (and husband's name if applicable)\n2. **Village**\n3. **Block** (Namti)\n4. **Bank Account Number**\n5. **IFSC Code**\n6. **Age Proof Document** (JPG, PNG, or PDF, up to 5 MB)"
+    },
+    {
+      "role": "user",
+      "content": "I am a widow, my late husband's name is Bhaben Kalita, and I live in Namti village."
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you, Anita. I have noted:\n* **Marital Status:** Widow\n* **Husband's Name:** Bhaben Kalita\n* **Village:** Namti\n* **Block:** Namti\n\nTo complete your application, I still need:\n1. **Bank Account Number**\n2. **IFSC Code**\n3. **Age Proof Document** (JPG, PNG, or PDF, up to 5 MB)"
+    },
+    {
+      "role": "user",
+      "content": "My bank account number is 1234567890, and the IFSC code is SBIN0001234."
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you, Anita. I have noted your bank details:\n* **Bank Account Number:** 1234567890\n* **IFSC Code:** SBIN0001234\n\nThe final detail needed is your **Age Proof Document** (JPG, PNG, or PDF, up to 5 MB). Please provide the file (with its filename and base64 content) so I can upload it for your application."
+    },
+    {
+      "role": "user",
+      "content": "Here is my age proof document, anita_age_proof.pdf. DONE"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0Tzk664+diShGfuU/v0i9WA4oVdX2c1n2dTUBRd/bTHFAliTkAtYDVFcump6kwPZsb7+67dJLYe/8FurdfS3aKSxDT/EVhdjB/b90t4mI7FNUzVE/mINKJ3gA="
+            }
+          },
+          "function": {
+            "arguments": "{\"filename\": \"anita_age_proof.pdf\", \"content_base64\": \"<attachment omitted>\"}",
+            "name": "upload_age_proof"
+          },
+          "id": "call_286661",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": false,\n  \"status\": 400,\n  \"error\": \"bad_content\",\n  \"error_description\": \"file is not a valid JPG, PNG or PDF\"\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "It looks like the file content provided wasn't accepted as a valid PDF, JPG, or PNG. Could you please provide the valid base64-encoded content of your age proof document (`anita_age_proof.pdf`)?"
+    },
+    {
+      "role": "user",
+      "content": "Here is the file content: JVBERi0xLjQKJcTl8uXrp/trCg==, anita_age_proof.pdf. DONE"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TC4GqEQe6/0QaA19CTLYyzATRUqMug5tUjbY4Fd2ruJ5SY41XzrykuX08CUV/jEThyeMwh5+cztrM6drzA7fkGl2rxodiRnB0ifOY3Vb1zKuQJyesgbffIk8="
+            }
+          },
+          "function": {
+            "arguments": "{\"filename\": \"anita_age_proof.pdf\", \"content_base64\": \"<attachment omitted>\"}",
+            "name": "upload_age_proof"
+          },
+          "id": "call_226195",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"doc_ref\": \"9000000001_anita_age_proof.pdf\"\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you! Your age proof document has been successfully uploaded (Reference: `9000000001_anita_age_proof.pdf`).\n\nNow, let's review every detail of your application before I submit it:\n\n* **Applicant Name:** Anita Kalita\n* **Date of Birth:** 15/08/1960\n* **Gender:** Female\n* **Marital Status:** Widow\n* **Husband's Name:** Bhaben Kalita\n* **Village:** Namti\n* **Block:** Namti\n* **Bank Account:** 1234567890\n* **IFSC Code:** SBIN0001234\n* **Age Proof Document:** anita_age_proof.pdf\n\nAre all of these details correct, and do you give your explicit consent to submit this application?"
+    },
+    {
+      "role": "user",
+      "content": "Yes, all the details are correct, and I consent to submit my application. DONE"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "EmAKXgFpFH0TAkXMaJIq4AzADwf7M4OTxH7VdJxNjzqM7QlIO1+APupejhqqqaNnJH3D8M2cGUumCC2KSh68KpX0SnYUoDbTAVEXEQqBRFVB03a7wcpE0XSnv/Xc32rg36w="
+            }
+          },
+          "function": {
+            "arguments": "{\"bank_account\":\"1234567890\",\"ifsc\":\"SBIN0001234\",\"doc_ref\":\"9000000001_anita_age_proof.pdf\",\"marital_status\":\"Widow\",\"gender\":\"Female\",\"dob\":\"15/08/1960\",\"village\":\"Namti\",\"husband_name\":\"Bhaben Kalita\",\"applicant_name\":\"Anita Kalita\",\"block\":\"Namti\"}",
+            "name": "submit_application"
+          },
+          "id": "call_250816",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\n  \"ok\": true,\n  \"application_no\": \"SSP26516180\",\n  \"id\": 100010\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "Your application has been successfully submitted! Your new application number is **SSP26516180**. \n\nPlease let me know if you need help with anything else."
+    }
+  ]
+}
